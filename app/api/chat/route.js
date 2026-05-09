@@ -52,10 +52,15 @@ export async function POST(req) {
       })
       .join("\n\n---\n\n");
 
-    const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+    // Gemini exposes an OpenAI-compatible endpoint, so we reuse the openai SDK
+    // by pointing baseURL at Google. Free tier covers this assignment easily.
+    const client = new OpenAI({
+      apiKey: process.env.GEMINI_API_KEY,
+      baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/",
+    });
 
-    const completion = await openai.chat.completions.create({
-      model: "gpt-4.1-mini",
+    const completion = await client.chat.completions.create({
+      model: process.env.GEMINI_MODEL || "gemini-2.5-flash",
       temperature: 0,
       messages: [
         { role: "system", content: buildSystemPrompt(context) },

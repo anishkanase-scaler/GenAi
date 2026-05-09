@@ -12,6 +12,7 @@
   "dependencies": {
     "@langchain/community": "^0.3.0",
     "@langchain/core": "^0.3.0",
+    "@langchain/google-genai": "^0.2.18",
     "@langchain/openai": "^0.3.0",
     "@langchain/qdrant": "^0.1.0",
     "@langchain/textsplitters": "^0.1.0",

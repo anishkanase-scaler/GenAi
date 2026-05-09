@@ -127,8 +127,8 @@ export default function Page() {
           <h2>{uploading ? "Indexing your document…" : "Drop a PDF or .txt file here"}</h2>
           <p>
             Max 4&nbsp;MB. The file is chunked, embedded with{" "}
-            <code>text-embedding-3-large</code>, and stored in Qdrant Cloud. Then you can
-            chat with it.
+            <code>gemini-embedding-001</code>, and stored in Qdrant Cloud. Then you can
+            chat with it via <code>gemini-2.5-flash</code>.
           </p>
           <input
             type="file"

@@ -29,12 +29,18 @@ A NotebookLM-style RAG app: upload a PDF or text file, and ask grounded question
 | Layer        | Choice                                                              |
 | ------------ | ------------------------------------------------------------------- |
 | Framework    | Next.js 15 (App Router), JavaScript                                 |
-| LLM          | OpenAI `gpt-4.1-mini` (chat)                                        |
-| Embeddings   | OpenAI `text-embedding-3-large` (3072-dim)                          |
+| LLM          | Google `gemini-2.5-flash` (chat) — free tier                        |
+| Embeddings   | Google `gemini-embedding-001` (3072-dim) — free tier                  |
 | Splitter     | LangChain `RecursiveCharacterTextSplitter`                          |
 | Vector store | Qdrant Cloud (free tier)                                            |
 | PDF loader   | LangChain `WebPDFLoader` (Blob-based, serverless-friendly)          |
 | Hosting      | Vercel                                                              |
+
+The chat call uses Google's **OpenAI-compatible endpoint**
+(`https://generativelanguage.googleapis.com/v1beta/openai/`), so we keep the
+familiar `openai` SDK and only change `baseURL` + `apiKey`. Embeddings go
+through the dedicated `@langchain/google-genai` package, which is what the
+LangChain Qdrant integration expects.
 
 ## RAG pipeline
 
@@ -44,10 +50,10 @@ Ingestion → Chunking → Embedding → Storage → Retrieval → Generation
 
 1. **Ingestion** — `app/api/upload/route.js` accepts `multipart/form-data`. PDFs are parsed with `WebPDFLoader` (one Document per page, page numbers in `metadata.loc.pageNumber`). Plain `.txt` files become a single Document.
 2. **Chunking** — `RecursiveCharacterTextSplitter` with **`chunkSize: 1000`, `chunkOverlap: 150`**. Page metadata is preserved on every chunk via `splitter.splitDocuments(docs)`.
-3. **Embedding** — each chunk is embedded with `text-embedding-3-large`.
+3. **Embedding** — each chunk is embedded with `gemini-embedding-001` (3072-dim).
 4. **Storage** — written to Qdrant Cloud under a fresh per-upload collection (`doc_<uuid>`), so different uploads never bleed into each other.
 5. **Retrieval** — at chat time, the user query is embedded and the top-k=4 most similar chunks are pulled from Qdrant.
-6. **Generation** — retrieved chunks are formatted as `[Page N]\n<text>` blocks and passed to `gpt-4.1-mini` with a strict system prompt. The model is instructed to refuse with the exact sentence `"I couldn't find that in the document."` if the answer isn't in context.
+6. **Generation** — retrieved chunks are formatted as `[Page N]\n<text>` blocks and passed to `gemini-2.5-flash` with a strict system prompt. The model is instructed to refuse with the exact sentence `"I couldn't find that in the document."` if the answer isn't in context.
 
 ### Chunking strategy — why these numbers?
 
@@ -72,8 +78,8 @@ The system prompt enforces three rules:
 ### 1. Prereqs
 
 - Node.js 18.18+
-- An OpenAI API key
-- A Qdrant Cloud account (free)
+- A Google AI Studio API key (free) — <https://aistudio.google.com/apikey>
+- A Qdrant Cloud account (free) — <https://cloud.qdrant.io>
 
 ### 2. Get a Qdrant Cloud cluster
 
@@ -87,9 +93,9 @@ The system prompt enforces three rules:
 ```bash
 cp .env.example .env.local
 # then edit .env.local with your real keys:
-#   OPENAI_API_KEY=sk-...
+#   GEMINI_API_KEY=...           (from aistudio.google.com/apikey)
 #   QDRANT_URL=https://...cloud.qdrant.io:6333
-#   QDRANT_API_KEY=...
+#   QDRANT_API_KEY=...           (from Qdrant Cloud → Access tab)
 ```
 
 ### 4. Install + run
@@ -109,7 +115,7 @@ Upload a small PDF (≤ 4 MB), then start asking questions.
 1. Push this repo to **public** GitHub.
 2. Go to <https://vercel.com> → **"Add New… → Project"** → import the repo.
 3. In **Environment Variables**, add (for both Production and Preview):
-   - `OPENAI_API_KEY`
+   - `GEMINI_API_KEY`
    - `QDRANT_URL`
    - `QDRANT_API_KEY`
 4. Click **Deploy**. Build takes ~1 minute.
