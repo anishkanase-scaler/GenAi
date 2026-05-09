@@ -1,0 +1,28 @@
+{
+  "name": "notebooklm-rag",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NotebookLM-style RAG: upload a PDF/TXT and chat with it. Next.js + Qdrant Cloud + OpenAI.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "@langchain/community": "^0.3.0",
+    "@langchain/core": "^0.3.0",
+    "@langchain/openai": "^0.3.0",
+    "@langchain/qdrant": "^0.1.0",
+    "@langchain/textsplitters": "^0.1.0",
+    "next": "^15.0.0",
+    "openai": "^4.65.0",
+    "pdf-parse": "^1.1.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "uuid": "^11.0.0"
+  },
+  "engines": {
+    "node": ">=18.18.0"
+  }
+}
